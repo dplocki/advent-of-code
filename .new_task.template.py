@@ -3,11 +3,16 @@ import re
 import itertools
 import os
 import collections
+import subprocess
 
 
-def addToClipBoard(text) -> None:
-    command = 'echo ' + str(text).strip() + '| xclip -selection clipboard'
-    os.system(command)
+def addToClipBoard(text: str) -> None:
+    subprocess.run(
+        ["wl-copy"],
+        input=str(text).strip(),
+        text=True,
+        check=True
+    )
 
 
 def load_input_file(file_name: str) -> str:
