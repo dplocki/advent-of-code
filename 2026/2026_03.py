@@ -50,3 +50,56 @@ assert solution_for_first_part(example_input_2) == 30
 # The input is taken from: https://adventofcode.com/2026/day/3/input
 task_input = list(load_input_file('input.03.txt'))
 print("Solution for the first part:", solution_for_first_part(task_input))
+
+
+def solution_for_second_part(task_input: Iterable[str]) -> int:
+    points = set(parse(task_input))
+
+    squerts = set()
+
+    for (ar, ac), (br, bc) in itertools.combinations(points, 2):
+        dr = br - ar
+        dc = bc - ac
+
+        if (ar + dc, ac - dr) not in points:
+            continue
+
+        if (br + dc, bc - dr) not in points:
+            continue
+
+        sorted_rectangle = tuple(sorted(((ar, ac), (br, bc), (ar + dc, ac - dr), (br + dc, bc - dr))))
+        if sorted_rectangle in squerts:
+            continue
+
+        squerts.add(sorted_rectangle)
+        
+    return len(squerts)
+
+
+example_input_3 = '''..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..'''.splitlines()
+
+example_input_4 = '''#.###
+.##.#
+##.##
+.#.#.
+.##.#'''.splitlines()
+
+example_input_5 = '''#######
+#######
+#######
+#######
+#######
+#######
+#######'''.splitlines()
+
+assert solution_for_second_part(example_input_3) == 6
+assert solution_for_second_part(example_input_4) == 5
+assert solution_for_second_part(example_input_5) == 196
+
+print("Solution for the second part:", solution_for_second_part(task_input))
