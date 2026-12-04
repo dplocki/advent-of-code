@@ -41,12 +41,7 @@ def find_the_shortest_pattern(barcode: str) -> int:
 
 
 def solution_for_first_part(task_input: Iterable[str]) -> int:
-    lines = list(task_input)
-
-    return sum(
-        find_the_shortest_pattern(line)
-        for line in lines
-    )
+    return sum(map(find_the_shortest_pattern, task_input))
 
 
 example_input = '''rgbrgbrgbr
@@ -82,5 +77,5 @@ b?g??
 ?????
 ?r??v?r'''.splitlines()
 
-assert solution_for_second_part(example_input)
+assert solution_for_second_part(example_input) == 16
 print("Solution for the second part:", solution_for_second_part(task_input))
