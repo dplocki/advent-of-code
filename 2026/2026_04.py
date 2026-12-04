@@ -1,7 +1,5 @@
-from typing import Generator, Iterable, Tuple
-import re
+from typing import Generator, Iterable
 import itertools
-import os
 import collections
 
 
@@ -66,9 +64,7 @@ print("Solution for the first part:", solution_for_first_part(task_input))
 
 
 def solution_for_second_part(task_input: Iterable[str]) -> int:
-    line = ''.join(task_input)
-
-    return find_the_shortest_pattern(line)
+    return find_the_shortest_pattern(''.join(task_input))
 
 
 example_input = '''rro??
