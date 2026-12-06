@@ -14,7 +14,7 @@ def parse(task_input: Iterable[str]) -> Generator[Tuple[int, ...], None, None]:
         yield int(start_node), *map(int, tokens.split(','))
 
 
-def solution_for_first_part(task_input: Iterable[str]) -> int:
+def build_grid(task_input: Iterable[str]) -> int:
     connections = collections.defaultdict(set)
     for nodes in parse(task_input):
         for i in nodes[1:]:
@@ -50,6 +50,11 @@ def solution_for_first_part(task_input: Iterable[str]) -> int:
             grid[r, c] = element
             used.add(element)
 
+    return grid_size, grid
+
+
+def solution_for_first_part(task_input: Iterable[str]) -> int:
+    grid_size, grid = build_grid(task_input)
     return grid[grid_size // 2, grid_size // 2]
 
 
@@ -66,3 +71,70 @@ assert solution_for_first_part(example_input) == 6
 # The input is taken from: https://adventofcode.com/2026/day/6/input
 task_input = list(load_input_file('input.06.txt'))
 print("Solution for the first part:", solution_for_first_part(task_input))
+
+
+def gauss(A: List[int], B: List[int]) -> List[int]:
+    n = len(B)
+
+    M = [A[i][:] + [B[i]] for i in range(n)]
+
+    for i in range(n):
+        max_row = max(range(i, n), key=lambda r: abs(M[r][i]))
+        M[i], M[max_row] = M[max_row], M[i]
+        pivot = M[i][i]
+
+        for j in range(i, n + 1):
+            M[i][j] /= pivot
+
+        for k in range(n):
+            if k == i:
+                continue
+
+            factor = M[k][i]
+
+            for j in range(i, n + 1):
+                M[k][j] -= factor * M[i][j]
+
+    return [M[i][n] for i in range(n)]
+
+
+def solution_for_second_part(task_input: Iterable[str]) -> int:
+    grid_size, grid = build_grid(task_input)
+    grid_cordinates_for = {
+        1: None,
+        2: None,
+        3: None,
+        2026: None
+    }
+
+    for r ,c in grid:
+        if grid[r, c] in grid_cordinates_for:
+            grid_cordinates_for[grid[r, c]] = r, c
+
+    grid_map = [ grid_cordinates_for[i] for i in range(1, 4)]
+
+    A = [
+        [x, y, 1.0]
+        for x, y in grid_map
+    ]
+
+    intendet_map = [
+        (47, 30),
+        (29, 59),
+        (56, 35),
+    ]
+
+    Bx = [p[0] for p in intendet_map]
+    By = [p[1] for p in intendet_map]
+
+    a, b, c = gauss(A, Bx)
+    d, e, f = gauss(A, By)
+
+    X, Y = grid_cordinates_for[2026]
+    X2 = a * X + b * Y + c
+    Y2 = d * X + e * Y + f
+
+    return f'{int(X2)},{int(Y2)}'
+
+
+print("Solution for the first part:", solution_for_second_part(task_input))
