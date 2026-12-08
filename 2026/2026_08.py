@@ -1,6 +1,7 @@
 from typing import Generator, Iterable
 from itertools import count, islice
 from collections import deque
+from functools import cache 
 
 
 def load_input_file(file_name: str) -> str:
@@ -13,32 +14,39 @@ def parse(task_input: str) -> Generator[str, None, None]:
         yield line.split(': ')[1]
 
 
-def solution_for_first_part(task_input: str) -> int:
+def return_password(task_input: Iterable[str], index_prefix: int = 0) -> str:
     tokens = list(parse(task_input))
     seed = tokens[0]
+    seed_len = len(tokens[0])
     password_start = int(tokens[1])
     password_length = int(tokens[2])
 
+    @cache
+    def get_letter(index: int):
+        length = seed_len
 
-    def buildpassword(seed: str) -> str:
-        current_buffer = deque(seed)
+        if index <= length:
+            return index
 
-        for i in current_buffer:
-            yield i
+        step = 1
+        while length + step < index:
+            length += step
+            step += 1
 
-        for step_size in count(1):
-            for i in range(step_size - 1, -1, -1):
-                current_buffer.append(current_buffer[i])
-                yield current_buffer[i]
+        offset = index - length - 1
+        earlier_index = (step << 1) - 1 - offset
 
-            current_buffer.popleft()
+        return get_letter(earlier_index)
 
 
     return ''.join(
-        islice(
-                buildpassword(seed),
-                password_start - 1,
-                password_start - 1 + password_length))
+        seed[get_letter(index + index_prefix) - 1]
+        for index in range(password_start, password_start + password_length)
+    )
+
+
+def solution_for_first_part(task_input: str) -> int:
+    return return_password(task_input, 0)
 
 
 example_input = '''Seed: abcde
@@ -50,3 +58,11 @@ assert solution_for_first_part(example_input) == 'dceacbed'
 # The input is taken from: https://adventofcode.com/2026/day/8/input
 task_input = load_input_file('input.08.txt')
 print("Solution for the first part:", solution_for_first_part(task_input))
+
+
+def solution_for_second_part(task_input: str) -> int:
+    return return_password(task_input, 100_000_000_000_000)
+
+
+assert solution_for_second_part(example_input) == 'edebcaac'
+print("Solution for the second part:", solution_for_second_part(task_input))
