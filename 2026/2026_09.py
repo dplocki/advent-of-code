@@ -1,18 +1,4 @@
 from typing import Generator, Iterable, Tuple
-import re
-import itertools
-import os
-import collections
-import subprocess
-
-
-def addToClipBoard(text: str) -> None:
-    subprocess.run(
-        ["wl-copy"],
-        input=str(text).strip(),
-        text=True,
-        check=True
-    )
 
 
 def load_input_file(file_name: str) -> Generator[str, None, None]:
@@ -20,37 +6,10 @@ def load_input_file(file_name: str) -> Generator[str, None, None]:
         yield from (line.rstrip() for line in file)
 
 
-def parse(task_input: Iterable[str]):
+def parse(task_input: Iterable[str]) -> Generator[Tuple[int, int, str], None, None]:
     for row, line in enumerate(task_input):
         for column, character in enumerate(line):
             yield row, column, character
-
-
-# # is an obstruction; no traces can pass through this tile.
-# . is a damaged trace. A trace clearly was supposed to be here, but you can't tell what shape it needs to be.
-# | is a vertical trace. It connects to the tiles above and below it.
-# - is a horizontal trace. It connects to its left and right.
-# The last four types of tiles are all corner-shaped traces:
-
-#     F connects to the tile below it and the tile to the right.
-#     7 connects to the tile below it and the tile to the left.
-#     L connects to the tile above it and the tile to the right.
-#     J connects to the tile above it and the tile to the left.
-
-
-def visualization(point_dictionary):
-    xs = [x for x, _ in point_dictionary.keys()]
-    ys = [y for _, y in point_dictionary.keys()]
-    max_x = max(xs)
-    max_y = max(ys)
-    min_x = min(xs)
-    min_y = min(ys)
-
-    for row in range(max_x):
-        for column in range(max_y): 
-            print(point_dictionary[row, column], end='')
-
-        print()
 
 
 def solution_for_first_part(task_input: Iterable[str]) -> int:
