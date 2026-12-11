@@ -1,4 +1,15 @@
-from typing import Generator, Iterable, Tuple
+from typing import Generator, Iterable, Tuple, Union, Dict
+
+
+NEIGHBORS = {(0, -1), (1, 0), (-1, 0), (0, 1)}
+PIPES = {
+    '|': {(-1, 0), (1, 0)},
+    '-': {(0, -1), (0, 1)},
+    'F': {(1, 0), (0, 1)},
+    '7': {(1, 0), (0, -1)},
+    'L': {(-1, 0), (0, 1)},
+    'J': {(-1, 0), (0, -1)},
+}
 
 
 def load_input_file(file_name: str) -> Generator[str, None, None]:
@@ -12,19 +23,33 @@ def parse(task_input: Iterable[str]) -> Generator[Tuple[int, int, str], None, No
             yield row, column, character
 
 
+def find_matching_pipe(grid: Dict[Tuple[int, int], str], row: int, column: int) -> Union[None, str]:
+    must_connect = set()
+    must_not_connect = set()
+
+    for dr, dc in NEIGHBORS:
+        tile = grid.get((row + dr, column + dc))
+        if tile == '.':
+            continue
+
+        if tile in PIPES and (-dr, -dc) in PIPES[tile]:
+            must_connect.add((dr, dc))
+        else:
+            must_not_connect.add((dr, dc))
+
+    candidates = [
+        pipe
+        for pipe, ends in PIPES.items()
+        if must_connect <= ends and not (ends & must_not_connect)
+    ]
+
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def solution_for_first_part(task_input: Iterable[str]) -> int:
     grid = { (r,c):v for r, c, v in parse(task_input) }
     rows = max(row for row, column in grid.keys())
     columns = max(column for row, column in grid.keys())
-    all_tiles = set('F7LJ|-')
-
-    for i in range(rows):
-        grid[i, -1] = '#'
-        grid[i, columns + 1] = '#'
-
-    for i in range(columns):
-        grid[-1, i] = '#'
-        grid[rows + 1, i] = '#'
 
     grid[0,0] = 'F'
     grid[rows, 0] = 'L'
@@ -40,56 +65,12 @@ def solution_for_first_part(task_input: Iterable[str]) -> int:
                 if grid[row, column] != '.':
                     continue
 
-                imposible = set()
+                pipe = find_matching_pipe(grid, row, column)
+                if pipe is None:
+                    continue
 
-                if grid[row - 1, column] in '#L-J':
-                    imposible.add('L')
-                    imposible.add('|')
-                    imposible.add('J')
-
-                if grid[row + 1, column] in '#7-F':
-                    imposible.add('7')
-                    imposible.add('|')
-                    imposible.add('F')
-
-                if grid[row, column - 1] in '#|7J':
-                    imposible.add('-')
-                    imposible.add('7')
-                    imposible.add('J')
-
-                if grid[row, column + 1] in '#|LF':
-                    imposible.add('-')
-                    imposible.add('F')
-                    imposible.add('L')
-
-                posible = all_tiles - imposible
-                if len(posible) == 1:
-                    grid[row, column] = posible.pop()
-                    added += 1
-                
-                elif grid[row, column - 1] in '-LF' and grid[row, column + 1] in '-J7':
-                    grid[row, column] = '-'
-                    added += 1
-                
-                elif grid[row - 1, column] in '|F7' and grid[row + 1, column] in '|LJ':
-                    grid[row, column] = '|'
-                    added += 1
-
-                elif grid[row - 1, column] in '|F7' and grid[row, column - 1] in '-LF':
-                    grid[row, column] = 'J'
-                    added += 1
-
-                elif grid[row - 1, column] in '|F7' and grid[row, column + 1] in '-J7':
-                    grid[row, column] = 'L'
-                    added += 1
-
-                elif grid[row, column + 1] in '-J7' and grid[row + 1, column] in '|LJ':
-                    grid[row, column] = 'F'
-                    added += 1
-
-                elif grid[row, column -1] in '-LF' and grid[row + 1, column] in '|LJ':
-                    grid[row, column] = '7'
-                    added += 1
+                grid[row, column] = pipe
+                added += 1
 
     costs = {
         '#': 0,
@@ -107,6 +88,7 @@ def solution_for_first_part(task_input: Iterable[str]) -> int:
         for row in range(rows + 1)
         for column in range(columns + 1)
     )
+
 
 example_input_1 = '''...#..
 ......
@@ -126,8 +108,8 @@ L...#...-.
 ..||..-.-.
 ..........'''.splitlines()
 
-solution_for_first_part(example_input_1) == 290521
-solution_for_first_part(example_input_2) == 1853455
+assert solution_for_first_part(example_input_1) == 290521
+assert solution_for_first_part(example_input_2) == 1853455
 
 # The input is taken from: https://adventofcode.com/2026/day/9/input
 task_input = list(load_input_file('input.09.txt'))
