@@ -61,8 +61,6 @@ def solution_for_first_part(task_input: Iterable[str]) -> int:
 
     def find_mundane_shortest_path(room_label: str, start_dir: int, end_dir: int) -> int | None:
         grid = mundane_grids[room_label]
-        cost_so_far = {}
-
         start = direction_to_point(start_dir)
         end = direction_to_point(end_dir)
 
